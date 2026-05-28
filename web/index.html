@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+  <head>
+    <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+    <base href="$FLUTTER_BASE_HREF" />
+
+    <meta charset="UTF-8" />
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible" />
+    <meta name="description" content="A new Flutter project." />
+
+    <!-- iOS meta tags & icons -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="dart_finanzas" />
+    <link rel="apple-touch-icon" href="icons/Icon-192.png" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png" />
+
+    <title>dart_finanzas</title>
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- --- OPTIMIZADOR DE IMÁGENES GPU (Pica v10.0.1 - Copia Local Offline) --- -->
+    <script src="pica.min.js"></script>
+    <script>
+      let _picaInstance = null;
+      function getPica() {
+        if (!_picaInstance) {
+          // Factory call requerido por Pica v10 (no new)
+          _picaInstance = window.pica();
+        }
+        return _picaInstance;
+      }
+
+      window.compressImageWithPica = async function (bytes, maxWidth) {
+        try {
+          const blob = new Blob([bytes], { type: "image/jpeg" });
+          const img = new Image();
+
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = URL.createObjectURL(blob);
+          });
+
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+
+          const fromCanvas = document.createElement("canvas");
+          fromCanvas.width = img.width;
+          fromCanvas.height = img.height;
+          const ctx = fromCanvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+
+          const toCanvas = document.createElement("canvas");
+          toCanvas.width = width;
+          toCanvas.height = height;
+
+          // Redimensionado de alto rendimiento vía GPU con Lanczos3 (especificación v10)
+          await getPica().resize(fromCanvas, toCanvas, {
+            filter: "lanczos3",
+          });
+
+          // Codificación final a formato de alta compresión WebP a 80% calidad
+          const resultBlob = await new Promise((resolve) => {
+            toCanvas.toBlob(resolve, "image/webp", 0.8);
+          });
+
+          URL.revokeObjectURL(img.src);
+
+          const arrayBuffer = await resultBlob.arrayBuffer();
+          return new Uint8Array(arrayBuffer);
+        } catch (err) {
+          console.error("Error comprimiendo imagen con Pica:", err);
+          return bytes; // Fallback al original si falla
+        }
+      };
+    </script>
+  </head>
+  <body>
+    <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+    <script src="flutter_bootstrap.js" async></script>
+  </body>
+</html>
